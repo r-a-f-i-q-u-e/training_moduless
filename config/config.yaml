@@ -1,0 +1,191 @@
+# Device configuration
+device: 0  # GPU device ID, use -1 for CPU
+
+model:
+  architecture: "efficientnetv2"  # Options: ["efficientnetv2", "vit", "fastervit"]
+  name: "efficientnetv2_s"  # See available models below
+  num_classes: 1000
+  input_size: 224
+  pretrained: true
+  weights_path: null
+  dropout: 0.2
+  attention_dropout: 0.1  # For ViT models
+  stochastic_depth: 0.1   # For EfficientNet models
+
+training:
+  epochs: 100
+  batch_size: 32
+  save_dir: "outputs/checkpoints"
+  resume_from: null
+  early_stopping_patience: 10
+  grad_accum_steps: 1
+  grad_clip: 1.0
+  mixed_precision: true
+  seed: 42
+  sync_bn: false  # Synchronized batch norm for multi-GPU training
+
+optimizer:
+  type: "AdamW"  # Options: ["Adam", "AdamW", "SGD", "RMSprop", "Adagrad", "Adadelta"]
+  lr: 0.001
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  momentum: 0.9
+  nesterov: false
+  dampening: 0.0
+
+scheduler:
+  type: "CosineAnnealingLR"  # Options: ["StepLR", "MultiStepLR", "ExponentialLR", "CosineAnnealingLR", "ReduceLROnPlateau", "CyclicLR", "OneCycleLR", "LinearLR"]
+  step_size: 30
+  gamma: 0.1
+  milestones: [30, 60, 90]
+  mode: "min"
+  factor: 0.1
+  patience: 10
+  T_max: 100  # For cosine annealing
+  warmup_epochs: 5  # For linear/cosine with warmup
+  min_lr: 1.0e-6
+
+loss:
+  function: "CrossEntropyLoss"  # Options: ["CrossEntropyLoss", "BCEWithLogitsLoss", "BCELoss", "MSELoss", "NLLLoss", "FocalLoss", "LabelSmoothingCrossEntropy"]
+  label_smoothing: 0.1  # If using LabelSmoothingCrossEntropy
+  focal_alpha: 0.25  # For FocalLoss
+  focal_gamma: 2.0   # For FocalLoss
+  
+
+data:
+  dataset_path: "dataset/"
+  num_workers: 8
+  pin_memory: true
+  train_val_split: 0.8
+  persistent_workers: true
+  prefetch_factor: 2
+
+augmentation:
+  resize: 256
+  crop: 224
+  h_flip: 0.5
+  v_flip: 0.0
+  color_jitter: [0.4, 0.4, 0.4, 0.1]
+  rotation: 10
+  lighting: 0.1
+  cutmix: 0.0
+  mixup: 0.0
+  auto_augment: null  # Options: [null, "randaugment", "autoaugment", "trivialaugment"]
+  random_erase: 0.0
+
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "confusion_matrix", "auc_roc", "auc_pr"]
+  save_results: true
+  save_confusion_matrix: true
+  save_classification_report: true
+
+logging:
+  log_dir: "logs"
+  tensorboard: true
+  wandb: false
+  wandb_project: "classification-project"
+  wandb_entity: null
+  save_frequency: 10
+  print_frequency: 50
+  save_best: true
+  save_last: true
+
+checkpoint:
+  save_top_k: 3
+  monitor: "val_loss"
+  mode: "min"
+
+# Distributed training (multi-GPU)
+distributed:
+  world_size: 1
+  rank: 0
+  dist_backend: "nccl"
+  dist_url: "tcp://localhost:23456"
+
+# model architectures and their variants
+
+  efficientnetv2:
+    - "efficientnetv2_s"
+    - "efficientnetv2_m"
+    - "efficientnetv2_l"
+    - "efficientnetv2_xl"
+    - "efficientnetv2_b0"
+    - "efficientnetv2_b1"
+    - "efficientnetv2_b2"
+    - "efficientnetv2_b3"
+  
+  vit:
+    - "vit_tiny_patch16_224"
+    - "vit_tiny_patch16_384"
+    - "vit_small_patch16_224"
+    - "vit_small_patch16_384"
+    - "vit_small_patch32_224"
+    - "vit_small_patch32_384"
+    - "vit_base_patch16_224"
+    - "vit_base_patch16_384"
+    - "vit_base_patch32_224"
+    - "vit_base_patch32_384"
+    - "vit_large_patch16_224"
+    - "vit_large_patch16_384"
+    - "vit_large_patch32_224"
+    - "vit_large_patch32_384"
+    - "vit_huge_patch14_224"
+    - "vit_huge_patch14_518"
+    - "vit_giant_patch14_224"
+    - "vit_giant_patch14_336"
+  
+  fastervit:
+    - "faster_vit_0"
+    - "faster_vit_1"
+    - "faster_vit_2"
+    - "faster_vit_3"
+    - "faster_vit_4"
+    - "faster_vit_5"
+
+# optimizers
+
+  - "Adam"
+  - "AdamW"
+  - "SGD"
+  - "RMSprop"
+  - "Adagrad"
+  - "Adadelta"
+
+# Loss functions
+
+  - "CrossEntropyLoss"
+  - "BCEWithLogitsLoss"
+  - "BCELoss"
+  - "MSELoss"
+  - "NLLLoss"
+  - "FocalLoss"
+  - "LabelSmoothingCrossEntropy"
+
+# Schedulers
+
+  - "StepLR"
+  - "MultiStepLR"
+  - "ExponentialLR"
+  - "CosineAnnealingLR"
+  - "ReduceLROnPlateau"
+  - "CyclicLR"
+  - "OneCycleLR"
+  - "LinearLR"
+
+# Auto augmentation policies
+available_auto_augment:
+  - null
+  - "randaugment"
+  - "autoaugment"
+  - "trivialaugment"
+
+# Evaluation metrics
+available_metrics:
+  - "accuracy"
+  - "precision"
+  - "recall"
+  - "f1"
+  - "confusion_matrix"
+  - "auc_roc"    
+  - "auc_pr"     
